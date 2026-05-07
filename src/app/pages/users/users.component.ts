@@ -25,6 +25,7 @@ interface UserDto {
   role: string;
   active: boolean;
   createdAt: string;
+  profileType?: string;  // Premium, Gros dépensier actif, Client régulier, Client occasionnel
 }
 
 interface Page<T> {
@@ -74,7 +75,7 @@ interface Page<T> {
               type="text"
               [(ngModel)]="search"
               (input)="applyFilter()"
-              placeholder="Nom, prénom, téléphone, email..." />
+              placeholder="Nom, prénom, téléphone, email, profil..." />
             <mat-icon matPrefix>search</mat-icon>
           </mat-form-field>
 
@@ -104,6 +105,15 @@ interface Page<T> {
             <ng-container matColumnDef="email">
               <th mat-header-cell *matHeaderCellDef>Email</th>
               <td mat-cell *matCellDef="let u">{{ u.email || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="profileType">
+              <th mat-header-cell *matHeaderCellDef>Type client</th>
+              <td mat-cell *matCellDef="let u">
+                <span class="profile-badge" [class]="getProfileClass(u.profileType)">
+                  {{ getProfileLabel(u.profileType) }}
+                </span>
+              </td>
             </ng-container>
 
             <ng-container matColumnDef="role">
@@ -244,6 +254,20 @@ interface Page<T> {
     .name { font-weight: 700; color: var(--text); font-size: 13px; }
     .phone { font-size: 11px; color: var(--text-muted); font-family: monospace; }
 
+    .profile-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .profile-badge.premium { background: #fef3c7; color: #d97706; }
+    .profile-badge.gros { background: #fee2e2; color: #dc2626; }
+    .profile-badge.regulier { background: #d1fae5; color: #059669; }
+    .profile-badge.occasionnel { background: #e0e7ff; color: #4338ca; }
+    .profile-badge.default { background: #f1f5f9; color: #64748b; }
+
     .role {
       font-size: 11px;
       font-weight: 700;
@@ -299,7 +323,7 @@ export class UsersComponent implements OnInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  columns = ['user', 'email', 'role', 'status', 'createdAt', 'actions'];
+  columns = ['user', 'email', 'profileType', 'role', 'status', 'createdAt', 'actions'];
   dataSource = new MatTableDataSource<UserDto>([]);
   loading = signal(true);
   total = signal(0);
@@ -346,9 +370,9 @@ export class UsersComponent implements OnInit {
       return;
     }
     this.dataSource.data = this.allRows.filter((u) =>
-      [u.firstName, u.lastName, u.phoneNumber, u.email]
+      [u.firstName, u.lastName, u.phoneNumber, u.email, u.profileType]
         .filter(Boolean)
-        .some((v) => v.toLowerCase().includes(q))
+        .some((v) => v!.toLowerCase().includes(q))
     );
   }
 
@@ -363,6 +387,26 @@ export class UsersComponent implements OnInit {
       month: '2-digit',
       year: 'numeric',
     });
+  }
+
+  getProfileClass(profile?: string): string {
+    switch (profile) {
+      case 'Premium': return 'premium';
+      case 'Gros dépensier actif': return 'gros';
+      case 'Client régulier': return 'regulier';
+      case 'Client occasionnel': return 'occasionnel';
+      default: return 'default';
+    }
+  }
+
+  getProfileLabel(profile?: string): string {
+    switch (profile) {
+      case 'Premium': return '⭐ Premium';
+      case 'Gros dépensier actif': return '💰 Gros dépensier';
+      case 'Client régulier': return '📊 Client régulier';
+      case 'Client occasionnel': return '🔄 Occasionnel';
+      default: return '—';
+    }
   }
 
   block(u: UserDto): void {

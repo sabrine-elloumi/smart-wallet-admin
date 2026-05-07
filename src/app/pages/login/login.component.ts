@@ -96,8 +96,6 @@ import { AuthService } from '../../core/auth.service';
         <div class="footer-brand">
           <span class="dot"></span>
           <span>Tous les systèmes opérationnels</span>
-          <span class="sep">·</span>
-          <span>Challenge 8</span>
         </div>
       </div>
 
@@ -173,23 +171,6 @@ import { AuthService } from '../../core/auth.service';
                 <mat-icon>arrow_forward</mat-icon>
               }
             </button>
-
-            <div class="demo-hint">
-              <div class="demo-label">
-                <mat-icon>info</mat-icon>
-                <span>Compte de démonstration</span>
-              </div>
-              <div class="demo-creds">
-                <div class="cred">
-                  <span class="cred-label">Téléphone</span>
-                  <code>+21600000000</code>
-                </div>
-                <div class="cred">
-                  <span class="cred-label">Mot de passe</span>
-                  <code>Admin123</code>
-                </div>
-              </div>
-            </div>
           </form>
 
           <div class="form-footer">
@@ -529,10 +510,6 @@ import { AuthService } from '../../core/auth.service';
       50% { opacity: 0.5; }
     }
 
-    .footer-brand .sep {
-      opacity: 0.4;
-    }
-
     /* === Right panel === */
     .right-panel {
       flex: 0.9;
@@ -770,63 +747,6 @@ import { AuthService } from '../../core/auth.service';
       stroke: white !important;
     }
 
-    .demo-hint {
-      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-      border: 1px dashed #a5b4fc;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 4px;
-    }
-
-    .demo-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #4338ca;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
-    }
-
-    .demo-label mat-icon {
-      font-size: 14px;
-      width: 14px;
-      height: 14px;
-    }
-
-    .demo-creds {
-      display: flex;
-      gap: 12px;
-    }
-
-    .cred {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .cred-label {
-      font-size: 9px;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      font-weight: 600;
-    }
-
-    .cred code {
-      background: white;
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #312e81;
-      font-family: 'SF Mono', Monaco, monospace;
-      border: 1px solid #c7d2fe;
-    }
-
     .form-footer {
       display: flex;
       align-items: center;
@@ -862,7 +782,6 @@ import { AuthService } from '../../core/auth.service';
         padding: 32px 24px 28px;
         border-radius: 20px;
       }
-      .demo-creds { flex-direction: column; gap: 8px; }
     }
   `],
 })
@@ -890,11 +809,17 @@ export class LoginComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        const msg =
-          err?.error?.message ||
-          err?.message ||
-          'Identifiants incorrects ou accès refusé';
-        this.error.set(msg);
+        let message = 'Identifiants incorrects';
+        if (err?.error?.message) {
+          message = err.error.message;
+        } else if (err?.status === 401) {
+          message = 'Numéro de téléphone ou mot de passe invalide';
+        } else if (err?.status === 403) {
+          message = 'Accès non autorisé (réservé aux administrateurs)';
+        } else if (err?.status === 0) {
+          message = 'Impossible de contacter le serveur. Vérifiez votre connexion.';
+        }
+        this.error.set(message);
       },
     });
   }

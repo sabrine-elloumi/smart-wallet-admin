@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../core/auth.service';
 
 interface NavItem {
@@ -88,28 +89,17 @@ interface NavItem {
           </div>
 
           <div class="topbar-right">
-            <button class="icon-btn" title="Notifications">
+            <!-- Bouton notifications fonctionnel -->
+            <button class="icon-btn" title="Notifications" (click)="showNotifications()">
               <mat-icon>notifications_none</mat-icon>
               <span class="dot"></span>
             </button>
 
-            <div class="divider"></div>
-
-            <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
-              <div class="avatar-sm">{{ initials }}</div>
-              <div class="user-meta">
-                <div class="user-name">{{ user()?.firstName }}</div>
-                <div class="user-role">Admin</div>
-              </div>
-              <mat-icon class="chevron">expand_more</mat-icon>
+            <!-- Bouton déconnexion direct et visible -->
+            <button class="logout-btn" (click)="logout()">
+              <mat-icon>logout</mat-icon>
+              <span>Déconnexion</span>
             </button>
-
-            <mat-menu #userMenu="matMenu" xPosition="before">
-              <button mat-menu-item (click)="logout()">
-                <mat-icon style="color:#ef4444">logout</mat-icon>
-                <span>Déconnexion</span>
-              </button>
-            </mat-menu>
           </div>
         </header>
 
@@ -179,7 +169,9 @@ interface NavItem {
       height: 24px;
     }
 
-    .brand-text { line-height: 1.2; }
+    .brand-text {
+      line-height: 1.2;
+    }
 
     .brand-title {
       font-size: 15px;
@@ -352,7 +344,10 @@ interface NavItem {
       flex-shrink: 0;
     }
 
-    .user-info { flex: 1; min-width: 0; }
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
 
     .user-info .user-name {
       font-size: 12px;
@@ -419,7 +414,9 @@ interface NavItem {
       height: 18px;
     }
 
-    .breadcrumb .sep { color: var(--text-muted); }
+    .breadcrumb .sep {
+      color: var(--text-muted);
+    }
 
     .breadcrumb .current {
       color: var(--text);
@@ -464,51 +461,26 @@ interface NavItem {
       border: 2px solid white;
     }
 
-    .divider {
-      width: 1px;
-      height: 28px;
-      background: var(--border);
-    }
-
-    .user-btn {
-      display: flex !important;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 12px 4px 4px !important;
-      height: 44px !important;
-      border-radius: 10px !important;
-    }
-
-    .avatar-sm {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #4338ca, #312e81);
-      color: white;
+    .logout-btn {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .user-meta { text-align: left; line-height: 1.2; }
-
-    .user-meta .user-name {
-      font-size: 13px;
+      gap: 8px;
+      padding: 8px 16px;
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
       font-weight: 700;
-      color: var(--text);
+      font-size: 13px;
+      transition: background-color 0.2s;
     }
 
-    .user-meta .user-role {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+    .logout-btn:hover {
+      background-color: #dc2626;
     }
 
-    .chevron {
-      color: var(--text-muted);
+    .logout-btn mat-icon {
       font-size: 18px;
       width: 18px;
       height: 18px;
@@ -523,6 +495,7 @@ interface NavItem {
 })
 export class LayoutComponent {
   private auth = inject(AuthService);
+  private snackBar = inject(MatSnackBar);
 
   user = this.auth.user;
   pageTitle = '';
@@ -546,5 +519,13 @@ export class LayoutComponent {
 
   logout(): void {
     this.auth.logout();
+  }
+
+  showNotifications(): void {
+    this.snackBar.open('Fonctionnalité de notifications bientôt disponible', 'Fermer', {
+      duration: 3000,
+      horizontalPosition: 'end',
+      verticalPosition: 'bottom',
+    });
   }
 }
